@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Галерея</title>
+<link type="image/x-icon" rel="shortcut icon" href="piska.ico">
+<style>
+
+/* ======================================
+   ПЕРЕМЕННЫЕ ТЕМЫ
+====================================== */
+
+:root{
+--bg:#ffffff;
+--text:#111;
+--card:#f6f6f6;
+--accent:#4b7cff;
+--shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+.dark{
+--bg:#111;
+--text:#f1f1f1;
+--card:#1c1c1c;
+--accent:#6a8cff;
+}
+
+/* ======================================
+   ОСНОВА
+====================================== */
+
+body{
+padding: 0;
+margin:0;
+font-family:system-ui;
+background:var(--bg);
+color:var(--text);
+transition:.35s;
+}
+
+/* ======================================
+   HEADER
+====================================== */
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:18px 30px;
+box-shadow:var(--shadow);
+background:var(--bg);
+position:sticky;
+top:0;
+z-index:10;
+}
+
+
+/* Логотип */
+
+.logo{
+
+font-size:20px;
+font-weight:600;
+
+transition:.3s;
+
+}
+
+/* кнопки header */
+
+.header-controls{
+
+display:flex;
+gap:10px;
+
+}
+
+button{
+
+border:none;
+padding:9px 16px;
+border-radius:10px;
+
+background:var(--card);
+
+color:var(--text);
+
+cursor:pointer;
+
+transition:.25s;
+
+box-shadow:var(--shadow);
+
+}
+
+/* hover эффект */
+
+button:hover{
+
+background:var(--accent);
+color:white;
+
+transform:translateY(-2px);
+
+}
+
+/* ======================================
+   DROPZONE
+====================================== */
+
+.dropzone{
+
+margin:25px;
+
+border:2px dashed #bbb;
+
+border-radius:15px;
+
+padding:45px;
+
+text-align:center;
+
+transition:.25s;
+
+cursor:pointer;
+
+}
+
+.dropzone.drag{
+
+background:var(--card);
+
+border-color:var(--accent);
+
+}
+
+/* ======================================
+   ГАЛЕРЕЯ
+====================================== */
+
+.gallery{
+
+padding:20px;
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fill,minmax(200px,1fr));
+
+gap:16px;
+
+}
+
+/* карточка фото */
+
+.photo{
+
+border-radius:10px;
+
+overflow:hidden;
+
+position:relative;
+
+cursor:pointer;
+
+box-shadow:var(--shadow);
+
+transition:.2s;
+
+}
+
+.photo:hover{
+
+transform:scale(1.03);
+
+}
+
+.photo img{
+
+width:100%;
+height:100%;
+
+object-fit:cover;
+
+}
+
+/* PIN */
+
+.photo.pinned{
+outline:1px solid #ec8181;
+box-shadow:
+0 0 0 1px rgba(233, 109, 109, 0.15),
+0 1px 100px rgba(13, 64, 206, 0.15);
+
+}
+
+/* ======================================
+   LIGHTBOX
+====================================== */
+
+.modal{
+
+position:fixed;
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+display:none;
+
+flex-direction:column;
+align-items:center;
+justify-content:center;
+
+background:rgba(0,0,0,0.75); /* затемнение */
+
+backdrop-filter:blur(3px); /* легкое размытие */
+
+animation:fadeIn .25s ease;
+
+z-index:100;
+
+}
+
+/* анимация появления */
+
+@keyframes fadeIn{
+
+from{
+opacity:0;
+}
+
+to{
+opacity:1;
+}
+
+}
+
+.modal img{
+
+max-width:90%;
+max-height:70%;
+
+border-radius:10px;
+
+}
+
+.modal-controls{
+
+margin-top:20px;
+
+display:flex;
+
+gap:10px;
+
+}
+
+/* ================================
+   DELETE CONFIRM OVERLAY
+================================ */
+
+.confirm{
+
+position:fixed;
+top:0;
+left:0;
+
+width:100%;
+height:100%;
+
+display:none;
+
+align-items:center;
+justify-content:center;
+
+background:rgba(0,0,0,0.55); /* затемнение */
+
+backdrop-filter:blur(4px); /* размытие */
+
+z-index:200;
+
+}
+
+/* само окно */
+
+.confirm-box{
+
+background:var(--card);
+
+padding:28px 35px;
+
+border-radius:16px;
+
+box-shadow:0 15px 40px rgba(0,0,0,0.35);
+
+display:flex;
+flex-direction:column;
+
+gap:18px;
+
+min-width:230px;
+
+animation:pop .25s ease;
+
+}
+
+/* анимация появления */
+
+@keyframes pop{
+
+from{
+transform:scale(.9);
+opacity:0;
+}
+
+to{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+/* кнопки */
+
+.confirm-buttons{
+
+display:flex;
+gap:12px;
+justify-content:center;
+
+}
+
+/* удалить */
+
+.delete-btn{
+
+background:#ff3b3b;
+color:white;
+
+}
+
+.delete-btn:hover{
+
+background:#ff1e1e;
+
+}
+
+/* отмена */
+
+.cancel-btn{
+
+background:var(--card);
+
+}
+
+/* ======================================
+   TOAST
+====================================== */
+
+.toast{
+
+position:fixed;
+
+bottom:20px;
+right:20px;
+
+background:var(--card);
+
+padding:10px 16px;
+
+border-radius:10px;
+
+box-shadow:var(--shadow);
+
+opacity:0;
+
+transform:translateY(10px);
+
+transition:.25s;
+
+}
+
+.toast.show{
+
+opacity:1;
+
+transform:translateY(0);
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header>
+
+<div class="logo"></div>
+
+<div class="header-controls">
+
+<button id="themeBtn">Тема</button>
+<button id="uploadBtn">Загрузить фото</button>
+
+</div>
+
+</header>
+
+<!-- DROPZONE -->
+
+<div class="dropzone" id="dropzone">
+
+Перетащите фото сюда  
+<br>
+или нажмите для загрузки
+
+<input type="file" id="fileInput" multiple hidden>
+
+</div>
+
+<!-- ГАЛЕРЕЯ -->
+
+<div class="gallery" id="gallery"></div>
+
+<!-- LIGHTBOX -->
+
+<div class="modal" id="modal">
+
+<img id="modalImg">
+
+<div class="modal-controls">
+
+<button id="pinBtn">Закрепить</button>
+<button id="downloadBtn">Скачать</button>
+<button id="deleteBtn">Удалить</button>
+<button id="closeBtn">Закрыть</button>
+
+</div>
+
+</div>
+
+<!-- CONFIRM DELETE -->
+
+<div class="confirm" id="confirm">
+
+<div class="confirm-box">
+
+<div style="font-size:18px; font-weight:500; text-align: center;">
+Удалить фото?
+</div>
+
+<div class="confirm-buttons">
+
+<button id="confirmDelete" class="delete-btn">
+Удалить
+</button>
+
+<button id="cancelDelete" class="cancel-btn">
+Отмена
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- TOAST -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ===============================
+   LOCAL STORAGE
+================================ */
+
+let photos = JSON.parse(localStorage.getItem("photos")) || []
+
+function save(){
+
+localStorage.setItem("photos",JSON.stringify(photos))
+
+}
+
+/* ===============================
+   TOAST
+================================ */
+
+function toast(text){
+
+const el=document.getElementById("toast")
+
+el.innerText=text
+
+el.classList.add("show")
+
+setTimeout(()=>{
+
+el.classList.remove("show")
+
+},2000)
+
+}
+
+/* ===============================
+   RENDER GALLERY
+================================ */
+
+function render(){
+
+const gallery=document.getElementById("gallery")
+
+gallery.innerHTML=""
+
+/* pinned first */
+
+photos.sort((a,b)=>b.pinned-a.pinned)
+
+photos.forEach(photo=>{
+
+const div=document.createElement("div")
+
+div.className="photo" + (photo.pinned ? " pinned" : "")
+
+div.innerHTML=`
+
+
+<img src="${photo.src}">
+
+`
+
+div.onclick=()=>openModal(photo)
+
+gallery.appendChild(div)
+
+})
+
+}
+
+/* ===============================
+   UPLOAD
+================================ */
+
+function handle(files){
+
+[...files].forEach(file=>{
+
+const reader=new FileReader()
+
+reader.onload=e=>{
+
+photos.push({
+
+id:Date.now()+Math.random(),
+
+src:e.target.result,
+
+pinned:false
+
+})
+
+save()
+
+render()
+
+toast("Фото добавлено")
+
+}
+
+reader.readAsDataURL(file)
+
+})
+
+}
+
+/* dropzone */
+
+const drop=document.getElementById("dropzone")
+
+drop.onclick=()=>fileInput.click()
+
+drop.addEventListener("dragover",e=>{
+
+e.preventDefault()
+
+drop.classList.add("drag")
+
+})
+
+drop.addEventListener("dragleave",()=>{
+
+drop.classList.remove("drag")
+
+})
+
+drop.addEventListener("drop",e=>{
+
+e.preventDefault()
+
+drop.classList.remove("drag")
+
+handle(e.dataTransfer.files)
+
+})
+
+fileInput.onchange=e=>handle(e.target.files)
+
+/* ===============================
+   MODAL
+================================ */
+
+let current=null
+let currentIndex = 0
+
+/* получаем окно подтверждения удаления */
+const confirmBox = document.getElementById("confirm")
+
+function openModal(photo){
+
+current = photo
+
+currentIndex = photos.findIndex(p => p.id === photo.id)
+
+modal.style.display = "flex"
+
+modalImg.src = photo.src
+
+}
+
+/* close */
+
+closeBtn.onclick=()=>{
+
+modal.style.display="none"
+
+}
+
+/* ===============================
+   PIN
+================================ */
+
+pinBtn.onclick=()=>{
+
+current.pinned=!current.pinned
+
+save()
+
+render()
+
+toast("Фото закреплено")
+
+}
+
+/* ===============================
+   DELETE
+================================ */
+
+deleteBtn.onclick = () => {
+
+confirmBox.style.display = "flex"
+
+}
+
+confirmDelete.onclick = () => {
+
+photos = photos.filter(p => p.id !== current.id)
+
+save()
+
+render()
+
+modal.style.display = "none"
+
+confirmBox.style.display = "none"
+
+toast("Фото удалено")
+
+}
+
+cancelDelete.onclick = () => {
+
+confirmBox.style.display = "none"
+
+}
+/* ===============================
+   DOWNLOAD
+================================ */
+
+downloadBtn.onclick=()=>{
+
+const a=document.createElement("a")
+
+a.href=current.src
+
+a.download="photo"
+
+a.click()
+
+}
+
+/* ===============================
+   THEME
+================================ */
+
+if(localStorage.getItem("theme")=="dark")
+document.body.classList.add("dark")
+
+themeBtn.onclick=()=>{
+
+document.body.classList.toggle("dark")
+
+localStorage.setItem("theme",
+
+document.body.classList.contains("dark")
+
+?"dark":"light")
+
+}
+
+/* ===============================
+   INIT
+================================ */
+
+render()
+
+/* ===============================
+   CLOSE MODAL BY BACKGROUND CLICK
+================================ */
+
+modal.onclick = (e) => {
+
+if (e.target === modal) {
+
+modal.style.display = "none"
+
+}
+
+}
+/* ===============================
+   KEYBOARD PHOTO SWITCH
+================================ */
+
+document.addEventListener("keydown",(e)=>{
+
+if(modal.style.display !== "flex") return
+
+/* стрелка вправо */
+
+if(e.key === "ArrowRight"){
+
+currentIndex++
+
+if(currentIndex >= photos.length)
+currentIndex = 0
+
+current = photos[currentIndex]
+
+modalImg.src = current.src
+
+}
+
+/* стрелка влево */
+
+if(e.key === "ArrowLeft"){
+
+currentIndex--
+
+if(currentIndex < 0)
+currentIndex = photos.length - 1
+
+current = photos[currentIndex]
+
+modalImg.src = current.src
+
+}
+
+/* ESC закрытие */
+
+if(e.key === "Escape"){
+
+modal.style.display = "none"
+
+}
+
+})
+
+</script>
+
+</body>
+</html>
